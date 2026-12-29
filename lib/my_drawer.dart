@@ -8,6 +8,7 @@ import 'home_page.dart';
 import 'login_page.dart';
 import 'panier_page.dart';
 import 'produits_page.dart';
+import 'profil_page.dart';
 
 class MyDrawer extends StatefulWidget {
   const MyDrawer({super.key});
@@ -129,6 +130,17 @@ class _MyDrawerState extends State<MyDrawer> {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const CommandesPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.person),
+            title: Text(appSettings.t('profile')),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ProfilPage()),
               );
             },
           ),

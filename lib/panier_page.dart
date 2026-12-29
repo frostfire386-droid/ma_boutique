@@ -11,9 +11,19 @@ class PanierPage extends StatefulWidget {
 }
 
 class _PanierPageState extends State<PanierPage> {
+  final TextEditingController _promoController = TextEditingController();
+  bool _promoApplique = false;
+
+  @override
+  void dispose() {
+    _promoController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final total = calculerTotalPanier();
+    final sousTotalGeneral = calculerTotalPanier();
+    final total = _promoApplique ? sousTotalGeneral * 0.9 : sousTotalGeneral;
 
     return Scaffold(
       appBar: AppBar(
@@ -95,6 +105,47 @@ class _PanierPageState extends State<PanierPage> {
                   ),
                   child: Column(
                     children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _promoController,
+                              decoration: InputDecoration(
+                                hintText: appSettings.t('promo_code'),
+                                isDense: true,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          ElevatedButton(
+                            onPressed: () {
+                              if (_promoController.text.trim().toUpperCase() ==
+                                  'PROMO10') {
+                                setState(() {
+                                  _promoApplique = true;
+                                });
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      appSettings.t('promo_applied'),
+                                    ),
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      appSettings.t('promo_invalid'),
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                            child: Text(appSettings.t('apply')),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [

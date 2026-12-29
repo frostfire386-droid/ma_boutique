@@ -16,6 +16,7 @@ class _ProduitsPageState extends State<ProduitsPage> {
   late Future<List<dynamic>> _produitsFuture;
   final TextEditingController _rechercheController = TextEditingController();
   String _categorie = '';
+  String _tri = 'default';
   final List<String> _categories = [
     '',
     'smartphones',
@@ -57,6 +58,33 @@ class _ProduitsPageState extends State<ProduitsPage> {
       appBar: AppBar(
         title: Text(appSettings.t('products')),
         actions: [
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.sort),
+            tooltip: appSettings.t('sort'),
+            onSelected: (value) {
+              setState(() {
+                _tri = value;
+              });
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'default',
+                child: Text(appSettings.t('sort_default')),
+              ),
+              PopupMenuItem(
+                value: 'price_asc',
+                child: Text(appSettings.t('sort_price_asc')),
+              ),
+              PopupMenuItem(
+                value: 'price_desc',
+                child: Text(appSettings.t('sort_price_desc')),
+              ),
+              PopupMenuItem(
+                value: 'rating',
+                child: Text(appSettings.t('sort_rating')),
+              ),
+            ],
+          ),
           ValueListenableBuilder<int>(
             valueListenable: panierCount,
             builder: (context, count, _) {
@@ -145,7 +173,21 @@ class _ProduitsPageState extends State<ProduitsPage> {
                   );
                 }
 
-                final produits = snapshot.data ?? [];
+                final produits = List<dynamic>.from(snapshot.data ?? []);
+                if (_tri == 'price_asc') {
+                  produits.sort(
+                    (a, b) => (a['price'] as num).compareTo(b['price'] as num),
+                  );
+                } else if (_tri == 'price_desc') {
+                  produits.sort(
+                    (a, b) => (b['price'] as num).compareTo(a['price'] as num),
+                  );
+                } else if (_tri == 'rating') {
+                  produits.sort(
+                    (a, b) =>
+                        (b['rating'] as num).compareTo(a['rating'] as num),
+                  );
+                }
 
                 return RefreshIndicator(
                   onRefresh: _rafraichir,
@@ -215,6 +257,9 @@ class _ProduitsPageState extends State<ProduitsPage> {
                                   stock: stock,
                                   description: produit['description'] ?? '',
                                   brand: produit['brand'] ?? '',
+                                  images: List<String>.from(
+                                    produit['images'] ?? [],
+                                  ),
                                 ),
                               ),
                             );

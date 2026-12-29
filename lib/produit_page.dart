@@ -11,6 +11,7 @@ class ProduitPage extends StatefulWidget {
   final int stock;
   final String description;
   final String brand;
+  final List<String> images;
 
   const ProduitPage({
     super.key,
@@ -20,6 +21,7 @@ class ProduitPage extends StatefulWidget {
     required this.stock,
     this.description = '',
     this.brand = '',
+    this.images = const [],
   });
 
   @override
@@ -102,14 +104,33 @@ class _ProduitPageState extends State<ProduitPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: Image.network(
-                        widget.image,
-                        height: 220,
-                        fit: BoxFit.contain,
-                        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                      ),
+                    SizedBox(
+                      height: 220,
+                      child: widget.images.isNotEmpty
+                          ? PageView.builder(
+                              itemCount: widget.images.length,
+                              itemBuilder: (context, index) {
+                                return ClipRRect(
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: Image.network(
+                                    widget.images[index],
+                                    fit: BoxFit.contain,
+                                    webHtmlElementStrategy:
+                                        WebHtmlElementStrategy.fallback,
+                                  ),
+                                );
+                              },
+                            )
+                          : ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: Image.network(
+                                widget.image,
+                                height: 220,
+                                fit: BoxFit.contain,
+                                webHtmlElementStrategy:
+                                    WebHtmlElementStrategy.fallback,
+                              ),
+                            ),
                     ),
                     const SizedBox(height: 20),
                     Text(
