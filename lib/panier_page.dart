@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_settings.dart';
+import 'commandes.dart';
 import 'panier.dart';
 
 class PanierPage extends StatefulWidget {
@@ -24,7 +25,7 @@ class _PanierPageState extends State<PanierPage> {
               tooltip: appSettings.t('clear_cart'),
               onPressed: () {
                 setState(() {
-                  panier.clear();
+                  viderPanier();
                 });
               },
             ),
@@ -75,7 +76,7 @@ class _PanierPageState extends State<PanierPage> {
                             icon: const Icon(Icons.delete, color: Colors.red),
                             onPressed: () {
                               setState(() {
-                                panier.removeAt(index);
+                                supprimerDuPanier(index);
                               });
                             },
                           ),
@@ -133,11 +134,13 @@ class _PanierPageState extends State<PanierPage> {
                                     child: Text(appSettings.t('cancel')),
                                   ),
                                   ElevatedButton(
-                                    onPressed: () {
+                                    onPressed: () async {
                                       Navigator.pop(ctx);
+                                      await enregistrerCommande(total, panier);
                                       setState(() {
-                                        panier.clear();
+                                        viderPanier();
                                       });
+                                      if (!context.mounted) return;
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
                                         SnackBar(

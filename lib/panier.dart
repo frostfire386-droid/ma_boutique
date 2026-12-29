@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class PanierItem {
   final String titre;
   final num prix;
@@ -13,6 +15,15 @@ class PanierItem {
 }
 
 final List<PanierItem> panier = [];
+final ValueNotifier<int> panierCount = ValueNotifier<int>(0);
+
+void _majCompteur() {
+  int total = 0;
+  for (final item in panier) {
+    total += item.quantite;
+  }
+  panierCount.value = total;
+}
 
 void ajouterAuPanier({
   required String titre,
@@ -33,6 +44,17 @@ void ajouterAuPanier({
       ),
     );
   }
+  _majCompteur();
+}
+
+void supprimerDuPanier(int index) {
+  panier.removeAt(index);
+  _majCompteur();
+}
+
+void viderPanier() {
+  panier.clear();
+  _majCompteur();
 }
 
 num calculerTotalPanier() {

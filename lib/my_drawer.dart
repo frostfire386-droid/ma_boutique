@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app_settings.dart';
 import 'apropos_page.dart';
+import 'commandes_page.dart';
+import 'favoris_page.dart';
 import 'home_page.dart';
 import 'login_page.dart';
 import 'panier_page.dart';
@@ -105,6 +107,28 @@ class _MyDrawerState extends State<MyDrawer> {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const PanierPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.favorite),
+            title: Text(appSettings.t('favorites')),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const FavorisPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.receipt_long),
+            title: Text(appSettings.t('orders')),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CommandesPage()),
               );
             },
           ),

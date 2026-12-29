@@ -1,12 +1,22 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
-Future<List<dynamic>> chargerProduits([String recherche = '']) async {
-  final uri = recherche.trim().isEmpty
-      ? Uri.parse('https://dummyjson.com/products?limit=20')
-      : Uri.parse(
-          'https://dummyjson.com/products/search?q=${Uri.encodeComponent(recherche.trim())}',
-        );
+Future<List<dynamic>> chargerProduits([
+  String recherche = '',
+  String categorie = '',
+]) async {
+  final Uri uri;
+  if (recherche.trim().isNotEmpty) {
+    uri = Uri.parse(
+      'https://dummyjson.com/products/search?q=${Uri.encodeComponent(recherche.trim())}',
+    );
+  } else if (categorie.isNotEmpty) {
+    uri = Uri.parse(
+      'https://dummyjson.com/products/category/${Uri.encodeComponent(categorie)}',
+    );
+  } else {
+    uri = Uri.parse('https://dummyjson.com/products?limit=20');
+  }
 
   final reponse = await http.get(uri);
 

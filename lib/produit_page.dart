@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_settings.dart';
+import 'favoris.dart';
 import 'panier.dart';
 import 'panier_page.dart';
 
@@ -8,6 +9,8 @@ class ProduitPage extends StatefulWidget {
   final num prix;
   final String image;
   final int stock;
+  final String description;
+  final String brand;
 
   const ProduitPage({
     super.key,
@@ -15,6 +18,8 @@ class ProduitPage extends StatefulWidget {
     required this.prix,
     required this.image,
     required this.stock,
+    this.description = '',
+    this.brand = '',
   });
 
   @override
@@ -23,6 +28,22 @@ class ProduitPage extends StatefulWidget {
 
 class _ProduitPageState extends State<ProduitPage> {
   int quantite = 1;
+  bool _isFav = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkFav();
+  }
+
+  Future<void> _checkFav() async {
+    final fav = await estFavori(widget.titre);
+    if (mounted) {
+      setState(() {
+        _isFav = fav;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,12 +54,38 @@ class _ProduitPageState extends State<ProduitPage> {
         title: Text(appSettings.t('product')),
         actions: [
           IconButton(
-            icon: const Icon(Icons.shopping_cart),
-            tooltip: appSettings.t('cart'),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const PanierPage()),
+            icon: Icon(
+              _isFav ? Icons.favorite : Icons.favorite_border,
+              color: _isFav ? Colors.red : null,
+            ),
+            onPressed: () async {
+              await toggleFavori({
+                'title': widget.titre,
+                'price': widget.prix,
+                'thumbnail': widget.image,
+                'stock': widget.stock,
+                'description': widget.description,
+                'brand': widget.brand,
+              });
+              _checkFav();
+            },
+          ),
+          ValueListenableBuilder<int>(
+            valueListenable: panierCount,
+            builder: (context, count, _) {
+              return IconButton(
+                icon: Badge(
+                  label: Text('$count'),
+                  isLabelVisible: count > 0,
+                  child: const Icon(Icons.shopping_cart),
+                ),
+                tooltip: appSettings.t('cart'),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const PanierPage()),
+                  );
+                },
               );
             },
           ),
@@ -90,6 +137,27 @@ class _ProduitPageState extends State<ProduitPage> {
                         color: Theme.of(context).hintColor,
                       ),
                     ),
+                    if (widget.brand.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        '${appSettings.t('brand')} : ${widget.brand}',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Theme.of(context).hintColor,
+                        ),
+                      ),
+                    ],
+                    if (widget.description.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        widget.description,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Theme.of(context).hintColor,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,

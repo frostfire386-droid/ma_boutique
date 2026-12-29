@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'app_settings.dart';
+import 'panier.dart';
 import 'panier_page.dart';
 import 'produit_page.dart';
 
@@ -14,6 +15,14 @@ class ProduitsPage extends StatefulWidget {
 class _ProduitsPageState extends State<ProduitsPage> {
   late Future<List<dynamic>> _produitsFuture;
   final TextEditingController _rechercheController = TextEditingController();
+  String _categorie = '';
+  final List<String> _categories = [
+    '',
+    'smartphones',
+    'laptops',
+    'fragrances',
+    'beauty',
+  ];
 
   @override
   void initState() {
@@ -29,14 +38,16 @@ class _ProduitsPageState extends State<ProduitsPage> {
 
   Future<void> _rafraichir() async {
     setState(() {
-      _produitsFuture = chargerProduits(_rechercheController.text);
+      _produitsFuture =
+          chargerProduits(_rechercheController.text, _categorie);
     });
     await _produitsFuture;
   }
 
   void _rechercher() {
     setState(() {
-      _produitsFuture = chargerProduits(_rechercheController.text);
+      _produitsFuture =
+          chargerProduits(_rechercheController.text, _categorie);
     });
   }
 
@@ -46,13 +57,22 @@ class _ProduitsPageState extends State<ProduitsPage> {
       appBar: AppBar(
         title: Text(appSettings.t('products')),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.shopping_cart),
-            tooltip: appSettings.t('cart'),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const PanierPage()),
+          ValueListenableBuilder<int>(
+            valueListenable: panierCount,
+            builder: (context, count, _) {
+              return IconButton(
+                icon: Badge(
+                  label: Text('$count'),
+                  isLabelVisible: count > 0,
+                  child: const Icon(Icons.shopping_cart),
+                ),
+                tooltip: appSettings.t('cart'),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const PanierPage()),
+                  );
+                },
               );
             },
           ),
@@ -78,6 +98,37 @@ class _ProduitsPageState extends State<ProduitsPage> {
               ),
             ),
           ),
+          SizedBox(
+            height: 44,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: _categories.length,
+              itemBuilder: (context, index) {
+                final cat = _categories[index];
+                final label = cat.isEmpty
+                    ? appSettings.t('all')
+                    : cat[0].toUpperCase() + cat.substring(1);
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(label),
+                    selected: _categorie == cat,
+                    onSelected: (_) {
+                      setState(() {
+                        _categorie = cat;
+                        _produitsFuture = chargerProduits(
+                          _rechercheController.text,
+                          _categorie,
+                        );
+                      });
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 4),
           Expanded(
             child: FutureBuilder<List<dynamic>>(
               future: _produitsFuture,
@@ -162,6 +213,8 @@ class _ProduitsPageState extends State<ProduitsPage> {
                                   prix: prix,
                                   image: image,
                                   stock: stock,
+                                  description: produit['description'] ?? '',
+                                  brand: produit['brand'] ?? '',
                                 ),
                               ),
                             );
