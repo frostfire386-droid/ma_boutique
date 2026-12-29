@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'app_settings.dart';
 import 'apropos_page.dart';
 import 'home_page.dart';
 import 'login_page.dart';
@@ -49,21 +50,23 @@ class _MyDrawerState extends State<MyDrawer> {
         padding: EdgeInsets.zero,
         children: [
           DrawerHeader(
-            decoration: const BoxDecoration(color: Colors.indigo),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                CircleAvatar(
+                const CircleAvatar(
                   radius: 30,
                   backgroundColor: Colors.white,
-                  backgroundImage: const AssetImage('assets/logo.png'),
+                  backgroundImage: AssetImage('assets/logo.png'),
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  nom.isNotEmpty ? nom : 'Utilisateur',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  nom.isNotEmpty ? nom : appSettings.t('user'),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -73,7 +76,7 @@ class _MyDrawerState extends State<MyDrawer> {
           ),
           ListTile(
             leading: const Icon(Icons.home),
-            title: const Text('Accueil'),
+            title: Text(appSettings.t('home')),
             onTap: () {
               Navigator.pop(context);
               Navigator.pushReplacement(
@@ -84,7 +87,7 @@ class _MyDrawerState extends State<MyDrawer> {
           ),
           ListTile(
             leading: const Icon(Icons.shopping_bag),
-            title: const Text('Produits'),
+            title: Text(appSettings.t('products')),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -95,7 +98,7 @@ class _MyDrawerState extends State<MyDrawer> {
           ),
           ListTile(
             leading: const Icon(Icons.shopping_cart),
-            title: const Text('Panier'),
+            title: Text(appSettings.t('cart')),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -106,7 +109,7 @@ class _MyDrawerState extends State<MyDrawer> {
           ),
           ListTile(
             leading: const Icon(Icons.info),
-            title: const Text('À propos'),
+            title: Text(appSettings.t('about')),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -116,11 +119,23 @@ class _MyDrawerState extends State<MyDrawer> {
             },
           ),
           const Divider(),
+          SwitchListTile(
+            secondary: const Icon(Icons.dark_mode),
+            title: Text(appSettings.t('dark_mode')),
+            value: appSettings.themeMode == ThemeMode.dark,
+            onChanged: (_) => appSettings.toggleTheme(),
+          ),
+          ListTile(
+            leading: const Icon(Icons.language),
+            title: Text(appSettings.t('language')),
+            onTap: appSettings.toggleLang,
+          ),
+          const Divider(),
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.red),
-            title: const Text(
-              'Déconnexion',
-              style: TextStyle(color: Colors.red),
+            title: Text(
+              appSettings.t('logout'),
+              style: const TextStyle(color: Colors.red),
             ),
             onTap: () {
               Navigator.pop(context);

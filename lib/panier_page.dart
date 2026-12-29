@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_settings.dart';
 import 'panier.dart';
 
 class PanierPage extends StatefulWidget {
@@ -15,12 +16,12 @@ class _PanierPageState extends State<PanierPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Panier'),
+        title: Text(appSettings.t('cart')),
         actions: [
           if (panier.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.delete_sweep),
-              tooltip: 'Vider le panier',
+              tooltip: appSettings.t('clear_cart'),
               onPressed: () {
                 setState(() {
                   panier.clear();
@@ -30,41 +31,54 @@ class _PanierPageState extends State<PanierPage> {
         ],
       ),
       body: panier.isEmpty
-          ? const Center(
+          ? Center(
               child: Text(
-                'Votre panier est vide',
-                style: TextStyle(fontSize: 18, color: Colors.grey),
+                appSettings.t('empty_cart'),
+                style: TextStyle(
+                  fontSize: 18,
+                  color: Theme.of(context).hintColor,
+                ),
               ),
             )
           : Column(
               children: [
                 Expanded(
                   child: ListView.builder(
+                    padding: const EdgeInsets.all(12),
                     itemCount: panier.length,
                     itemBuilder: (context, index) {
                       final item = panier[index];
                       final sousTotal = item.prix * item.quantite;
 
-                      return ListTile(
-                        leading: Image.network(
-                          item.image,
-                          width: 50,
-                          height: 50,
-                          fit: BoxFit.cover,
-                          webHtmlElementStrategy:
-                              WebHtmlElementStrategy.fallback,
-                        ),
-                        title: Text(item.titre),
-                        subtitle: Text(
-                          '${item.quantite} × ${item.prix} USD = ${sousTotal.toStringAsFixed(2)} USD',
-                        ),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red),
-                          onPressed: () {
-                            setState(() {
-                              panier.removeAt(index);
-                            });
-                          },
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        child: ListTile(
+                          leading: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.network(
+                              item.image,
+                              width: 50,
+                              height: 50,
+                              fit: BoxFit.cover,
+                              webHtmlElementStrategy:
+                                  WebHtmlElementStrategy.fallback,
+                            ),
+                          ),
+                          title: Text(
+                            item.titre,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          subtitle: Text(
+                            '${item.quantite} × ${item.prix} USD = ${sousTotal.toStringAsFixed(2)} USD',
+                          ),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () {
+                              setState(() {
+                                panier.removeAt(index);
+                              });
+                            },
+                          ),
                         ),
                       );
                     },
@@ -73,9 +87,9 @@ class _PanierPageState extends State<PanierPage> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.indigo.shade50,
-                    border: const Border(
-                      top: BorderSide(color: Colors.indigo, width: 0.5),
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(20),
                     ),
                   ),
                   child: Column(
@@ -83,19 +97,19 @@ class _PanierPageState extends State<PanierPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Total :',
-                            style: TextStyle(
+                          Text(
+                            '${appSettings.t('total')} :',
+                            style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           Text(
                             '${total.toStringAsFixed(2)} USD',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
-                              color: Colors.indigo,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
                         ],
@@ -109,14 +123,14 @@ class _PanierPageState extends State<PanierPage> {
                             showDialog(
                               context: context,
                               builder: (ctx) => AlertDialog(
-                                title: const Text('Confirmer le paiement'),
+                                title: Text(appSettings.t('confirm_payment')),
                                 content: Text(
-                                  'Montant total à payer : ${total.toStringAsFixed(2)} USD',
+                                  '${appSettings.t('total_to_pay')} : ${total.toStringAsFixed(2)} USD',
                                 ),
                                 actions: [
                                   TextButton(
                                     onPressed: () => Navigator.pop(ctx),
-                                    child: const Text('Annuler'),
+                                    child: Text(appSettings.t('cancel')),
                                   ),
                                   ElevatedButton(
                                     onPressed: () {
@@ -126,21 +140,21 @@ class _PanierPageState extends State<PanierPage> {
                                       });
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
-                                        const SnackBar(
+                                        SnackBar(
                                           content: Text(
-                                            'Paiement effectué avec succès !',
+                                            appSettings.t('payment_success'),
                                           ),
                                         ),
                                       );
                                     },
-                                    child: const Text('Payer'),
+                                    child: Text(appSettings.t('pay')),
                                   ),
                                 ],
                               ),
                             );
                           },
                           icon: const Icon(Icons.payment),
-                          label: const Text('Commander et payer'),
+                          label: Text(appSettings.t('order_pay')),
                         ),
                       ),
                     ],
