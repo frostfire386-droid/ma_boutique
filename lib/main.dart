@@ -58,18 +58,21 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: appSettings,
-      builder: (context, _) {
-        return MaterialApp(
-          title: 'Ma Boutique',
-          debugShowCheckedModeBanner: false,
-          theme: _buildTheme(Brightness.light),
-          darkTheme: _buildTheme(Brightness.dark),
-          themeMode: appSettings.themeMode,
-          home: connecte ? const HomePage() : const LoginPage(),
-        );
-      },
+    return AppSettingsProvider(
+      notifier: appSettings,
+      child: ListenableBuilder(
+        listenable: appSettings,
+        builder: (context, _) {
+          return MaterialApp(
+            title: 'Ma Boutique',
+            debugShowCheckedModeBanner: false,
+            theme: _buildTheme(Brightness.light),
+            darkTheme: _buildTheme(Brightness.dark),
+            themeMode: appSettings.themeMode,
+            home: connecte ? const HomePage() : const LoginPage(),
+          );
+        },
+      ),
     );
   }
 }

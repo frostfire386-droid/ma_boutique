@@ -30,6 +30,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    AppSettingsProvider.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(appSettings.t('app_title')),

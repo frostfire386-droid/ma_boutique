@@ -45,6 +45,7 @@ class _MyDrawerState extends State<MyDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    AppSettingsProvider.of(context);
     return Drawer(
       child: ListView(
         padding: EdgeInsets.zero,

@@ -36,6 +36,20 @@ class AppSettings extends ChangeNotifier {
 
 final AppSettings appSettings = AppSettings();
 
+class AppSettingsProvider extends InheritedNotifier<AppSettings> {
+  const AppSettingsProvider({
+    super.key,
+    required AppSettings notifier,
+    required super.child,
+  }) : super(notifier: notifier);
+
+  static AppSettings of(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<AppSettingsProvider>()!
+        .notifier!;
+  }
+}
+
 const Map<String, Map<String, String>> _translations = {
   'fr': {
     'app_title': 'Ma Boutique',
