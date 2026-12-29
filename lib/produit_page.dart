@@ -142,6 +142,27 @@ class _ProduitPageState extends State<ProduitPage> {
                 label: const Text('Ajouter au panier'),
               ),
             ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  ajouterAuPanier(
+                    titre: widget.titre,
+                    prix: widget.prix,
+                    image: widget.image,
+                    quantite: quantite,
+                  );
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const PanierPage()),
+                  );
+                },
+                icon: const Icon(Icons.payment),
+                label: const Text('Acheter maintenant'),
+              ),
+            ),
           ],
         ),
       ),

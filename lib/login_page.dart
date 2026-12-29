@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'home_page.dart';
+import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -32,6 +34,17 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     final prefs = await SharedPreferences.getInstance();
+    final comptesJson = prefs.getString('comptes') ?? '{}';
+    final Map<String, dynamic> comptes = jsonDecode(comptesJson);
+
+    if (!comptes.containsKey(nom) || comptes[nom] != mdp) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Email ou mot de passe incorrect')),
+      );
+      return;
+    }
+
     await prefs.setBool('connecte', true);
     await prefs.setString('nom', nom);
 
@@ -95,6 +108,16 @@ class _LoginPageState extends State<LoginPage> {
                     onPressed: _seConnecter,
                     child: const Text('Se connecter'),
                   ),
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const RegisterPage()),
+                    );
+                  },
+                  child: const Text('Créer un compte'),
                 ),
               ],
             ),
