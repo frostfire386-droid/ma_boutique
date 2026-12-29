@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'apropos_page.dart';
 import 'home_page.dart';
 import 'login_page.dart';
+import 'panier_page.dart';
 import 'produits_page.dart';
 
 class MyDrawer extends StatefulWidget {
@@ -89,6 +90,17 @@ class _MyDrawerState extends State<MyDrawer> {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const ProduitsPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.shopping_cart),
+            title: const Text('Panier'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PanierPage()),
               );
             },
           ),

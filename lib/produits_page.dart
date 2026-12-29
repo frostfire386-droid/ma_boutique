@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
+import 'panier_page.dart';
 import 'produit_page.dart';
 
 class ProduitsPage extends StatefulWidget {
@@ -11,6 +12,7 @@ class ProduitsPage extends StatefulWidget {
 
 class _ProduitsPageState extends State<ProduitsPage> {
   late Future<List<dynamic>> _produitsFuture;
+  final TextEditingController _rechercheController = TextEditingController();
 
   @override
   void initState() {
@@ -18,11 +20,23 @@ class _ProduitsPageState extends State<ProduitsPage> {
     _produitsFuture = chargerProduits();
   }
 
+  @override
+  void dispose() {
+    _rechercheController.dispose();
+    super.dispose();
+  }
+
   Future<void> _rafraichir() async {
     setState(() {
-      _produitsFuture = chargerProduits();
+      _produitsFuture = chargerProduits(_rechercheController.text);
     });
     await _produitsFuture;
+  }
+
+  void _rechercher() {
+    setState(() {
+      _produitsFuture = chargerProduits(_rechercheController.text);
+    });
   }
 
   @override
@@ -30,8 +44,42 @@ class _ProduitsPageState extends State<ProduitsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Produits'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.shopping_cart),
+            tooltip: 'Panier',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PanierPage()),
+              );
+            },
+          ),
+        ],
       ),
-      body: FutureBuilder<List<dynamic>>(
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: TextField(
+              controller: _rechercheController,
+              onSubmitted: (_) => _rechercher(),
+              decoration: InputDecoration(
+                hintText: 'Rechercher un produit...',
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.clear),
+                  onPressed: () {
+                    _rechercheController.clear();
+                    _rechercher();
+                  },
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: FutureBuilder<List<dynamic>>(
         future: _produitsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -94,6 +142,9 @@ class _ProduitsPageState extends State<ProduitsPage> {
             ),
           );
         },
+      ),
+          ),
+        ],
       ),
     );
   }

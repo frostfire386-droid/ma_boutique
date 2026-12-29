@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'panier.dart';
+import 'panier_page.dart';
 
 class ProduitPage extends StatefulWidget {
   final String titre;
@@ -28,6 +30,18 @@ class _ProduitPageState extends State<ProduitPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Produit'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.shopping_cart),
+            tooltip: 'Panier',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PanierPage()),
+              );
+            },
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
@@ -110,6 +124,12 @@ class _ProduitPageState extends State<ProduitPage> {
               height: 48,
               child: ElevatedButton.icon(
                 onPressed: () {
+                  ajouterAuPanier(
+                    titre: widget.titre,
+                    prix: widget.prix,
+                    image: widget.image,
+                    quantite: quantite,
+                  );
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
