@@ -3,8 +3,8 @@
 Application Flutter réalisée dans le cadre de l'Examen TP Développement mobile (Semestre 01 · 2026/2027).
 
 ## Auteur
-- **Nom et prénom** : Khaled (à compléter avec votre nom complet)
-- **Groupe** : À compléter (ex: L-GL 3A.FR / SG1)
+- **Nom et prénom** : Brahem Khaled
+- **Groupe** : L-GL 3A.FR
 
 ## Fonctionnalités
 - **E1** : Écran de connexion avec validation des champs et logo local
